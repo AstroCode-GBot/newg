@@ -3821,8 +3821,8 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/login", serve_login)
     app.router.add_get("/dashboard", serve_dashboard)
     app.router.add_get("/index", serve_index)
-    app.router.add_get("/admin-panel", serve_admin)
-    app.router.add_get("/admin-panel/", serve_admin)
+    app.router.add_get("/knt", serve_admin)
+    app.router.add_get("/knt/", serve_admin)
 
     # Static assets
     if os.path.exists(ASSETS_DIR):
@@ -3899,7 +3899,7 @@ async def main():
     print_info(f"User Portal      : http://localhost:{WEB_PORT}/")
     print_info(f"Guild Dashboard  : http://localhost:{WEB_PORT}/dashboard")
     print_info(f"Live Console     : http://localhost:{WEB_PORT}/index")
-    print_info(f"Admin Panel      : http://localhost:{WEB_PORT}/admin-panel")
+    print_info(f"Admin Panel      : http://localhost:{WEB_PORT}/knt")
 
     # Autoload active squad files
     existing_teams = load_all_team_files()
