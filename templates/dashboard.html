@@ -768,6 +768,10 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .gcc-svg-box .gcc-pulse{transform-box:fill-box;transform-origin:center;animation:knightChartPulse 2.1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.gcc-svg-box .gcc-line{stroke-dashoffset:0}.gcc-svg-box .gcc-pulse{animation:none}}
 
+
+.gc-owner-tag{white-space:nowrap}
+.gc-bar-actions{align-items:center;flex-wrap:wrap}
+@media(max-width:420px){.gc-owner-tag{font-size:8px!important;padding:4px 6px!important}.gc-bar-actions{gap:6px}}
 </style>
 </head>
 <body>
@@ -1141,14 +1145,9 @@ async function loadBots(){
         lastBotFetch = Date.now();
 
         const teams = (td.ok && td.teams) ? td.teams : [];
-        // Filter user's guilds (check both guild_id and clan_id)
-        const myGuildIds = new Set((me.guilds||[]).map(g => String(g.guild_id || g.clan_id || "")));
-        let myTeams = me.is_admin
-            ? teams
-            : teams.filter(t => myGuildIds.has(String(t.clan_id || t.group_id || t.guild_id || "")));
-        if (!me.is_admin && myTeams.length === 0 && myGuildIds.size === 0 && teams.length > 0) {
-            myTeams = teams;
-        }
+        // Every signed-in user may view all squads. The server sets can_manage
+        // after checking the stored owner; the browser never decides ownership.
+        const myTeams = teams;
         const seenClans = new Set();
         await Promise.all(myTeams.map(async team => {
             const clanId = String(team.clan_id || team.guild_id || "");
@@ -1185,9 +1184,13 @@ async function loadBots(){
         const tb = document.getElementById("squad-toolbar");
         if(tb) tb.style.display = myTeams.length > 0 ? "flex" : "none";
         const pBtn = document.getElementById("sq-pause-all");
-        if(pBtn && myTeams.length > 0){
-            const allP = myTeams.every(t => (t.bots_live||[]).length > 0 && (t.bots_live||[]).every(b => b.is_paused || String(b.status||"").toUpperCase() === "PAUSED"));
-            pBtn.innerHTML = allP ? '<i class="fa-solid fa-play"></i><span>Resume All</span>' : '<i class="fa-solid fa-pause"></i><span>Pause All</span>';
+        const manageableTeams = myTeams.filter(t => Boolean(t.can_manage || me.is_admin));
+        if(pBtn){
+            pBtn.style.display = manageableTeams.length ? "inline-flex" : "none";
+            if(manageableTeams.length){
+                const allP = manageableTeams.every(t => (t.bots_live||[]).length > 0 && (t.bots_live||[]).every(b => b.is_paused || String(b.status||"").toUpperCase() === "PAUSED"));
+                pBtn.innerHTML = allP ? '<i class="fa-solid fa-play"></i><span>Resume My Squads</span>' : '<i class="fa-solid fa-pause"></i><span>Pause My Squads</span>';
+            }
         }
 
         renderGroups(myTeams, accs, logs, d);
@@ -1461,6 +1464,9 @@ function renderGloryChartCard(cid, cInfo, groupGlorySum, matchesDoneSum, activeM
 
 function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const first = clanTeams[0] || {};
+    const baselineTeam = clanTeams.find(t => Boolean(t.can_reset_baseline || me.is_admin));
+    const canManageClan = Boolean(baselineTeam);
+    const baselineGroupId = baselineTeam ? String(baselineTeam.group_id || baselineTeam.clan_id || "") : "";
     const statsInfo = (statsData && statsData.clans && statsData.clans[cid]) || {};
     const teamInfo = first.clan_info || {};
     const cInfo = (teamInfo.sync_ok || (!statsInfo.sync_ok && teamInfo.clan_name))
@@ -1532,7 +1538,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
                         <div class="ch-subid"><span>ID: <b>${esc(cid)}</b></span><span>•</span><span>${esc(region)}</span><span>•</span><span>${clanTeams.length} SQUAD${clanTeams.length > 1 ? "S" : ""}</span></div>
                         <div class="ch-actions">
                             <button type="button" class="ch-sync-btn" onclick="refreshClanLive('${escAttr(cid)}','${escAttr(region)}',this)"><i class="fa-solid fa-arrows-rotate"></i>Sync Guild Info</button>
-                            <button type="button" class="ch-sync-btn" onclick="resetClanBaseline('${escAttr(cid)}','${escAttr(region)}')" title="Set current glory as Started / Was baseline"><i class="fa-solid fa-flag-checkered"></i>Reset Start</button>
+                            ${canManageClan ? `<button type="button" class="ch-sync-btn" onclick="resetClanBaseline('${escAttr(cid)}','${escAttr(region)}','${escAttr(baselineGroupId)}')" title="Set current glory as Started / Was baseline"><i class="fa-solid fa-flag-checkered"></i>Reset Start</button>` : `<span class="ch-sync-meta" title="Only the guild owner or admin can change maintenance settings"><i class="fa-solid fa-eye"></i> View only</span>`}
                             <span class="ch-sync-meta">${esc(syncTimeStr)}</span>
                         </div>
                     </div>
@@ -1581,6 +1587,8 @@ function renderGuildCard(team, accs, logs, statsData){
     const clanId = String(team.clan_id || team.guild_id || "");
     const groupId = String(team.group_id || clanId);
     const region = String(team.region || "BD").toUpperCase();
+    const canManage = Boolean(team.can_manage || me.is_admin);
+    const ownerLabel = String(team.owner_username || (canManage && me.is_admin ? "Admin" : "Unassigned"));
     const botIds = new Set([
         ...(team.uids || []).map(String),
         ...(team.account_ids || []).map(String),
@@ -1709,7 +1717,10 @@ function renderGuildCard(team, accs, logs, statsData){
                 <span class="gc-sq-id">Squad #${esc(groupId)}</span>
                 <span class="gc-subdot"><b>${esc(region)}</b>·<span>${totalBots} bots</span></span>
             </div>
-            <div>${runningBadge}</div>
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end">
+                ${runningBadge}
+                ${!canManage ? `<span class="gc-owner-tag" style="font:800 9px Inter,sans-serif;letter-spacing:.65px;padding:5px 8px;border-radius:7px;background:rgba(216,207,188,.08);border:1px solid rgba(216,207,188,.2);color:#c4c0b3"><i class="fa-solid fa-eye"></i> VIEW ONLY · ${esc(ownerLabel)}</span>` : `<span class="gc-owner-tag" style="font:800 9px Inter,sans-serif;letter-spacing:.65px;padding:5px 8px;border-radius:7px;background:rgba(84,221,160,.08);border:1px solid rgba(84,221,160,.2);color:#8be3b3"><i class="fa-solid fa-shield-halved"></i> ${me.is_admin && ownerLabel !== "__admin__" ? `ADMIN ACCESS · ${esc(ownerLabel)}` : "OWNER CONTROL"}</span>`}
+            </div>
         </div>
         <div class="gc-strip">
             <div class="gc-kpi-cell">
@@ -1737,11 +1748,13 @@ function renderGuildCard(team, accs, logs, statsData){
         ${botChipsHtml ? `<div class="gc-bots-row">${botChipsHtml}</div>` : ""}
         ${latestMsg ? `<div class="gc-feed-line"><i></i><span>${esc(latestMsg)}</span></div>` : ""}
         <div class="gc-bar-actions">
-            <button type="button" class="gc-pill-btn accent" onclick="restartGuild('${sqKey}')"><i class="fa-solid fa-rotate"></i>Restart</button>
-            <button type="button" class="gc-pill-btn" onclick="togglePauseGuild('${sqKey}')"><i class="fa-solid ${isPaused ? "fa-play" : "fa-pause"}"></i>${isPaused ? "Resume" : "Pause"}</button>
-            <button type="button" class="gc-pill-btn" onclick="showGuildDetails('${sqKey}')"><i class="fa-solid fa-sliders"></i>Details</button>
-            <button type="button" class="gc-pill-btn emerald" onclick="showSquadInfo('${sqKey}','${escAttr(clanId)}')"><i class="fa-solid fa-id-card"></i>Squad</button>
-            <button type="button" class="gc-pill-btn del-ic" title="Delete Squad" onclick="deleteGuild('${sqKey}')"><i class="fa-solid fa-trash"></i></button>
+            <button type="button" class="gc-pill-btn" onclick="showGuildDetails('${sqKey}')"><i class="fa-solid fa-chart-pie"></i>Details</button>
+            ${canManage ? `
+                <button type="button" class="gc-pill-btn accent" onclick="restartGuild('${sqKey}')"><i class="fa-solid fa-rotate"></i>Restart</button>
+                <button type="button" class="gc-pill-btn" onclick="togglePauseGuild('${sqKey}')"><i class="fa-solid ${isPaused ? "fa-play" : "fa-pause"}"></i>${isPaused ? "Resume" : "Pause"}</button>
+                <button type="button" class="gc-pill-btn emerald" onclick="showSquadInfo('${sqKey}','${escAttr(clanId)}')"><i class="fa-solid fa-id-card"></i>Squad</button>
+                <button type="button" class="gc-pill-btn del-ic" title="Delete Squad" onclick="deleteGuild('${sqKey}')"><i class="fa-solid fa-trash"></i></button>
+            ` : `<span style="font-size:10px;color:#a9a697;align-self:center;padding:7px 9px"><i class="fa-solid fa-lock"></i> Maintenance is owner-only</span>`}
         </div>
     </div>`;
 }
@@ -1785,10 +1798,11 @@ async function refreshClanLive(clanId, region, btn){
 }
 
 async function togglePauseAllUser(){
-    if(!currentClans || currentClans.length === 0) return;
-    const allP = currentClans.every(t => (t.bots_live||[]).length > 0 && (t.bots_live||[]).every(b => b.is_paused || String(b.status||"").toUpperCase() === "PAUSED"));
+    const manageableTeams = (currentClans || []).filter(t => Boolean(t.can_manage || me.is_admin));
+    if(manageableTeams.length === 0) return;
+    const allP = manageableTeams.every(t => (t.bots_live||[]).length > 0 && (t.bots_live||[]).every(b => b.is_paused || String(b.status||"").toUpperCase() === "PAUSED"));
     const act = allP ? "resume" : "pause";
-    for(const t of currentClans){
+    for(const t of manageableTeams){
         const gid = String(t.group_id || t.clan_id || "");
         if(!gid) continue;
         try{ await fetch("/api/team/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid, action: act})}); }catch(e){}
@@ -1797,7 +1811,12 @@ async function togglePauseAllUser(){
     setTimeout(loadBots, 600);
 }
 
-async function resetClanBaseline(clanId, region){
+async function resetClanBaseline(clanId, region, groupId){
+    const selectedTeam = (currentClans || []).find(t => String(t.group_id || t.clan_id || "") === String(groupId || ""));
+    if(!me.is_admin && (!selectedTeam || !selectedTeam.can_manage)){
+        toast("View only — only the guild owner can change maintenance settings", "error");
+        return;
+    }
     const ok = await uiConfirm({
         eyebrow: "Session Baseline",
         title: "Reset Started Glory?",
@@ -1808,7 +1827,7 @@ async function resetClanBaseline(clanId, region){
     });
     if(!ok) return;
     try{
-        const r = await fetch("/api/clan/reset_baseline", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({clan_id: clanId, region: region || "BD"})});
+        const r = await fetch("/api/clan/reset_baseline", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({clan_id: clanId, region: region || "BD", group_id: groupId})});
         const d = await r.json();
         if(d.ok){
             toast("Started Glory baseline updated", "success");
@@ -1863,6 +1882,7 @@ function uiConfirm(opts){
 async function restartGuild(groupId){
     const team = _findSquad(groupId);
     if(!team) return;
+    if(!me.is_admin && !team.can_manage){ toast("View only — you can manage only your own guilds", "error"); return; }
     const gid = String(team.group_id || team.clan_id || groupId);
     const ok = await uiConfirm({
         eyebrow: "Squad Control",
@@ -1882,6 +1902,7 @@ async function restartGuild(groupId){
 async function togglePauseGuild(groupId){
     const team = _findSquad(groupId);
     if(!team) return;
+    if(!me.is_admin && !team.can_manage){ toast("View only — you can manage only your own guilds", "error"); return; }
     const gid = String(team.group_id || team.clan_id || groupId);
     try{
         await fetch("/api/team/action", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: gid, action: "toggle_pause"})});
@@ -1892,6 +1913,8 @@ async function togglePauseGuild(groupId){
 
 async function deleteGuild(groupId){
     const team = _findSquad(groupId);
+    if(!team) return;
+    if(!me.is_admin && !team.can_manage){ toast("View only — you can delete only your own guilds", "error"); return; }
     const gid = String((team && team.group_id) || groupId);
     const botsLen = (team && team.bots_live && team.bots_live.length) || (team && team.count) || 4;
     const reg = (team && team.region) || "BD";
@@ -1915,6 +1938,15 @@ async function deleteGuild(groupId){
 }
 
 async function _botQuickAction(uid, action){
+    const ownerTeam = (currentClans || []).find(t => {
+        const inAccounts = (t.accounts || []).some(a => [a.uid, a.auth_uid, a.account_id].map(String).includes(String(uid)));
+        const inLive = (t.bots_live || []).some(b => [b.uid, b.auth_uid].map(String).includes(String(uid)));
+        return inAccounts || inLive;
+    });
+    if(!me.is_admin && (!ownerTeam || !ownerTeam.can_manage)){
+        toast("View only — you can manage only bots in your own guilds", "error");
+        return;
+    }
     try{
         const ep = action === "pause" ? "/api/account/pause" : "/api/account/restart";
         await fetch(ep, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})});
@@ -1926,6 +1958,7 @@ async function _botQuickAction(uid, action){
 function showGuildDetails(groupId){
     const team = _findSquad(groupId);
     if(!team) return;
+    const canManage = Boolean(team.can_manage || me.is_admin);
     const clanId = String(team.clan_id || "");
     const gid = String(team.group_id || clanId);
     const cInfo = team.clan_info || {};
@@ -1957,8 +1990,10 @@ function showGuildDetails(groupId){
         </div>
         <div class="dtl-bar">
             <button type="button" class="dtl-bar-btn emerald" onclick="refreshClanLive('${escAttr(clanId)}','${escAttr(team.region || "BD")}',this).then(()=>showGuildDetails('${escAttr(gid)}'))"><i class="fa-solid fa-arrows-rotate"></i>Sync Live</button>
-            <button type="button" class="dtl-bar-btn" onclick="togglePauseGuild('${escAttr(gid)}');closeDetailsModal()"><i class="fa-solid ${allPaused ? "fa-play" : "fa-pause"}"></i>${allPaused ? "Resume" : "Pause"}</button>
-            <button type="button" class="dtl-bar-btn gold" onclick="closeDetailsModal();restartGuild('${escAttr(gid)}')"><i class="fa-solid fa-rotate"></i>Restart</button>
+            ${canManage ? `
+                <button type="button" class="dtl-bar-btn" onclick="togglePauseGuild('${escAttr(gid)}');closeDetailsModal()"><i class="fa-solid ${allPaused ? "fa-play" : "fa-pause"}"></i>${allPaused ? "Resume" : "Pause"}</button>
+                <button type="button" class="dtl-bar-btn gold" onclick="closeDetailsModal();restartGuild('${escAttr(gid)}')"><i class="fa-solid fa-rotate"></i>Restart</button>
+            ` : `<span style="font-size:10px;color:#a9a697;padding:8px 10px"><i class="fa-solid fa-eye"></i> Read-only view · owned by ${esc(team.owner_username || "admin")}</span>`}
         </div>
         <div class="dtl-bots">
         ${bots.map(b => {
@@ -1976,10 +2011,10 @@ function showGuildDetails(groupId){
                     </div>
                     <div class="dtl-bot-sub">UID ${esc(b.uid)} · Lv.${b.level} · <b>${Number(b.clan_glory||0).toLocaleString()} G</b>${gGain > 0 ? ` (+${gGain.toLocaleString()})` : ""} · ${Number(b.matches_played||0)} done</div>
                 </div>
-                <div class="dtl-bot-acts">
+                ${canManage ? `<div class="dtl-bot-acts">
                     <button type="button" class="dtl-btn" onclick="_botQuickAction('${uq}','pause')">${b.is_paused ? "Resume" : "Pause"}</button>
                     <button type="button" class="dtl-btn accent" onclick="_botQuickAction('${uq}','restart')">Restart</button>
-                </div>
+                </div>` : `<div class="dtl-bot-acts" style="font-size:9px;color:#a9a697;align-items:center">VIEW ONLY</div>`}
             </div>`;
         }).join("")}
         </div>
@@ -1990,6 +2025,11 @@ function showGuildDetails(groupId){
 function closeDetailsModal(){ document.getElementById("details-modal").classList.remove("active"); }
 
 async function showSquadInfo(groupId, clanId){
+    const team = _findSquad(groupId);
+    if(!me.is_admin && (!team || !team.can_manage)){
+        toast("Bot credentials are visible only to the guild owner and admin", "error");
+        return;
+    }
     try{
         const qs = "group_id=" + encodeURIComponent(groupId) + (clanId ? "&clan_id=" + encodeURIComponent(clanId) : "");
         const r = await fetch("/api/user/squad_info?" + qs);
