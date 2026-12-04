@@ -216,9 +216,9 @@ body{height:auto!important;min-height:100vh!important;overflow-x:hidden!importan
     </div>
     <div class="actions">
       <a class="btn" href="/dashboard"><i class="fa-solid fa-shield-halved"></i>Guild Panel</a>
-      <button class="btn" id="pause-all"><i class="fa-solid fa-pause"></i>Pause all</button>
+      <button class="btn" id="pause-all" style="display:none"><i class="fa-solid fa-pause"></i>Pause all</button>
       <button class="btn" id="refresh"><i class="fa-solid fa-rotate"></i><span id="refresh-label">Refresh</span></button>
-      <button class="btn primary" id="add-account"><i class="fa-solid fa-plus"></i>Add account</button>
+      <button class="btn primary" id="add-account" style="display:none"><i class="fa-solid fa-plus"></i>Add account</button>
     </div>
   </header>
 
@@ -275,7 +275,7 @@ body{height:auto!important;min-height:100vh!important;overflow-x:hidden!importan
           <button class="ftab" data-lfilter="warning">Warn</button>
           <button class="ftab" data-lfilter="error">Err</button>
           <input class="search" id="log-search" style="width:140px" placeholder="Filter logs">
-          <button class="btn small" id="clear-logs">Clear</button>
+          <button class="btn small" id="clear-logs" style="display:none">Clear</button>
         </div>
       </div>
       <div class="logs" id="logs"><div class="empty">Loading activity…</div></div>
@@ -316,6 +316,7 @@ let activeLogFilter = "all";
 let lastLogsRaw = [];
 let clientHistoryFallback = [];
 let _indexLoading = false;
+let indexMe = {is_admin:false, username:""};
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
 function toast(msg,type="success"){const n=document.createElement("div");n.className="toast "+type;n.textContent=msg;$("toasts").appendChild(n);setTimeout(()=>n.remove(),3200);}
@@ -390,6 +391,7 @@ function renderGuildIndexer(){
     const grpActive = teams.reduce((s,t)=>s+Number(t.active_matches||0), 0);
     const aliveBots = teams.reduce((s,t)=>s+Number(t.alive_bots||0), 0);
     const totBots = teams.reduce((s,t)=>s+Number(t.count||0), 0);
+    const ownerNames = [...new Set(teams.map(t => String(t.owner_username || "").trim()).filter(Boolean))];
 
     totalGroupGlory += grpGlory;
     totalMatchesAll += grpMatches;
@@ -403,7 +405,7 @@ function renderGuildIndexer(){
           <div style="min-width:0">
             <div class="gi-name">${esc(name)}</div>
             <div class="gi-id">Guild ID: ${esc(cid)}</div>
-            <div class="gi-meta">${esc(region)} · ${teams.length} Squad${teams.length===1?"":"s"} · Captain ${esc(captain)}</div>
+            <div class="gi-meta">${esc(region)} · ${teams.length} Squad${teams.length===1?"":"s"} · Captain ${esc(captain)}${ownerNames.length ? ` · Owner${ownerNames.length>1?"s":""}: ${esc(ownerNames.join(", "))}` : ""}</div>
           </div>
         </div>
         <div class="gi-right">
@@ -557,9 +559,11 @@ function accountCard(a){
     </div>
     <div class="bar" title="Activity / EXP progress"><span style="width:${pct}%"></span></div>
     <div class="acc-actions">
-      <button class="btn small" data-action="pause" data-uid="${esc(uid)}">${paused ? "Resume" : "Pause"}</button>
-      <button class="btn small" data-action="refresh" data-uid="${esc(uid)}">Refresh</button>
-      <button class="btn small danger" data-action="delete" data-uid="${esc(uid)}" data-auth="${esc(a.auth_uid || "")}">Remove</button>
+      ${Boolean(a.can_manage || indexMe.is_admin) ? `
+        <button class="btn small" data-action="pause" data-uid="${esc(uid)}">${paused ? "Resume" : "Pause"}</button>
+        <button class="btn small" data-action="refresh" data-uid="${esc(uid)}">Refresh</button>
+        <button class="btn small danger" data-action="delete" data-uid="${esc(uid)}" data-auth="${esc(a.auth_uid || "")}">Remove</button>
+      ` : `<span style="font-size:10px;color:var(--muted);padding:6px 2px"><i class="fa-solid fa-eye"></i> VIEW ONLY · ${esc(a.owner_username || "Owner not assigned")}</span>`}
     </div>
   </article>`;
 }
@@ -599,7 +603,10 @@ async function load(){
   if(_indexLoading) return;
   _indexLoading = true;
   try{
-    const [d, td] = await Promise.all([request("/api/stats"), request("/api/teams")]);
+    const [d, td, md] = await Promise.all([request("/api/stats"), request("/api/teams"), request("/api/auth/me")]);
+    indexMe = (md && md.ok) ? md : {is_admin:false, username:""};
+    const adminOnlyControls = ["pause-all", "add-account", "clear-logs"];
+    adminOnlyControls.forEach(id => { const el = $(id); if(el) el.style.display = indexMe.is_admin ? "inline-flex" : "none"; });
     window.maxConcurrent = (d && d.max_concurrent_matches !== undefined) ? Number(d.max_concurrent_matches) : 0;
     allAccounts = d.accounts || [];
     allTeams = (td && td.teams) ? td.teams : [];
@@ -618,8 +625,9 @@ async function load(){
     $("s-exp").textContent = `${realBotsGlory.toLocaleString()} G`;
     $("s-rate").textContent = `+${realWkGain.toLocaleString()} wk · ${Number(d.exp_per_hour || 0).toLocaleString()} EXP/h · up ${Math.floor((d.uptime || 0)/3600)}h`;
 
-    allPaused = allAccounts.length > 0 && allAccounts.every(a => a.is_paused || String(a.status || "").toUpperCase() === "PAUSED");
-    $("pause-all").innerHTML = allPaused ? '<i class="fa-solid fa-play"></i>Resume all' : '<i class="fa-solid fa-pause"></i>Pause all';
+    const manageableAccounts = indexMe.is_admin ? allAccounts : allAccounts.filter(a => a.can_manage);
+    allPaused = manageableAccounts.length > 0 && manageableAccounts.every(a => a.is_paused || String(a.status || "").toUpperCase() === "PAUSED");
+    if(indexMe.is_admin) $("pause-all").innerHTML = allPaused ? '<i class="fa-solid fa-play"></i>Resume all' : '<i class="fa-solid fa-pause"></i>Pause all';
 
     renderGuildIndexer();
     renderAccounts();
@@ -647,6 +655,11 @@ function idxConfirm(msg){
 }
 
 async function act(action,uid,auth=""){
+  const target = allAccounts.find(a => String(a.uid || a.account_id || "") === String(uid));
+  if(!indexMe.is_admin && (!target || !target.can_manage)){
+    toast("View only — you can manage only bots in your own guilds", "error");
+    return;
+  }
   try{
     if(action === "delete" && !(await idxConfirm(`Remove account ${uid} and stop its worker?`))) return;
     const path = {pause:"/api/account/pause", refresh:"/api/account/refresh", delete:"/api/account/delete"}[action];
