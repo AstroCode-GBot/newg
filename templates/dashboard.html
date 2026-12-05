@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KNIGHT GLORY — Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
 :root{
@@ -773,71 +772,39 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .gc-owner-tag{white-space:nowrap}
 .gc-bar-actions{align-items:center;flex-wrap:wrap}
 @media(max-width:420px){.gc-owner-tag{font-size:8px!important;padding:4px 6px!important}.gc-bar-actions{gap:6px}}
-</style>
-<style>
-/* KNIGHT GLORY · Reference-inspired product finish */
-:root{--ref-bg:#0b0b0c;--ref-panel:#191a1b;--ref-panel-2:#202122;--ref-line:#303234;--ref-line-soft:#252729;--ref-text:#f2f2f0;--ref-muted:#a1a3a5;--ref-dim:#777b7f;--ref-gold:#d8c79c;--ref-gold-2:#bda779;--ref-blue:#7eb8f3;--ref-green:#36c995;--ref-red:#e47d78;--ref-radius:16px}
-html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--ref-bg)}
-body{background:var(--ref-bg)!important;color:var(--ref-text)!important;font-family:'DM Sans',Inter,Arial,sans-serif!important;font-size:13px;line-height:1.5;overflow-x:hidden}
-body::before{display:none!important}
-*,*::before,*::after{font-family:inherit}
-h1,h2,h3,h4,.card-title,.tb-brand,.tb-name,.lg-title,.brand-name,.intro-title,.panel-head h2,.stat .value,.stat-box .val,.bb-title,.gc-name,.gi-name{font-family:'Barlow Condensed','DM Sans',sans-serif!important;font-weight:700!important;letter-spacing:.15px}
-button,input,select,textarea{font-family:'DM Sans',Inter,Arial,sans-serif!important}
-code,pre,.gc-id,.gc-meta,.row-code,.row-meta,.user-cred,.gi-id,.gi-glory-val,.gi-glory-sub,.gi-num .v,.stat .value,.stat-box .val{font-family:'JetBrains Mono',monospace!important}
-::selection{background:rgba(216,199,156,.28);color:#fff}
-:focus-visible{outline:2px solid rgba(216,199,156,.82)!important;outline-offset:3px}
-a,button{ -webkit-tap-highlight-color:transparent }
-button,.btn,.btn-act,.nav-btn,.admin-nav a,.ftab,.copy,.ref,.launch-btn,.lg-btn{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease!important}
-button:active:not(:disabled),.btn:active,.btn-act:active,.launch-btn:active{transform:translateY(1px) scale(.99)!important}
-@media(hover:hover){button:hover:not(:disabled),.btn:hover,.btn-act:hover,.ref:hover{filter:brightness(1.08)} }
-/* Shared motion is deliberately limited to transform and opacity */
-@keyframes refRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes refLoaderOut{to{opacity:0;visibility:hidden;pointer-events:none}}
-.kn-page-loader{position:fixed;inset:0;z-index:12000;background:#0b0b0c;display:grid;place-items:center;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease}
-.kn-page-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.kn-loader-inner{display:flex;flex-direction:column;align-items:center;gap:10px}
-.kn-loader-emblem{width:48px;height:48px;border:1px solid #363638;border-radius:14px;background:#171819;display:grid;place-items:center;overflow:hidden}
-.kn-loader-emblem img{width:38px;height:38px;object-fit:contain}
-.kn-loader-brand{font:700 24px/1 'Barlow Condensed',sans-serif;letter-spacing:1.4px;color:#f3f3f1}
-.kn-loader-brand span{color:var(--ref-gold)}
-.kn-loader-line{width:112px;height:2px;background:#292b2d;border-radius:9px;overflow:hidden;margin-top:4px}
-.kn-loader-line i{display:block;width:40%;height:100%;background:var(--ref-gold);border-radius:9px;animation:refLoaderMove .65s ease-in-out infinite alternate}
-@keyframes refLoaderMove{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
-.kn-loader-copy{font-size:10px;letter-spacing:.6px;color:#777b7e}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.kn-page-loader{display:none!important}}
 
-/* Dashboard layout follows the supplied two-column reference */
-html,body{background:#0b0b0c!important}
-.topbar{height:60px;min-height:60px;position:sticky!important;top:0!important;z-index:500!important;width:100%;padding:0 max(22px,calc((100vw - 1480px)/2))!important;border:0!important;border-bottom:1px solid #282a2c!important;border-radius:0!important;background:#101112!important;box-shadow:none!important;backdrop-filter:none!important}
-.tb-left{gap:10px}.tb-logo{width:34px;height:34px;border-radius:10px;background:#171819!important;border:1px solid #333!important;box-shadow:none!important;color:var(--ref-gold)!important}.tb-logo img{width:100%;height:100%;object-fit:contain;padding:3px}.tb-brand{font-size:19px!important;letter-spacing:.25px!important;color:#f6f6f4!important}.tb-brand span{color:var(--ref-gold)!important}.pro-badge{border-radius:999px!important;background:rgba(54,201,149,.08)!important;border:1px solid rgba(54,201,149,.22)!important;color:#59d4a2!important;box-shadow:none!important}
-.tb-right{gap:9px}.tb-pill{border:1px solid #344353!important;background:#172331!important;color:#d8e8f8!important;border-radius:10px!important;padding:7px 12px!important;font-size:11px!important;box-shadow:none!important}.tb-pill i{color:var(--ref-blue)!important}.tb-avatar{width:34px;height:34px;border-radius:50%;background:#252628!important;border:1px solid #414346!important;color:#f3f3ef!important;box-shadow:none!important}.tb-support{display:inline-flex;align-items:center;gap:7px;border:0!important;background:transparent!important;color:#c4c6c8!important;padding:8px 10px!important;font-size:11px!important;cursor:pointer}
-.shell{width:min(calc(100vw - 365px),1220px)!important;max-width:1220px!important;margin:22px 0 0 calc(max(24px, (100vw - 1480px)/2) + 225px)!important;padding:0 0 48px!important}
-.nav{position:fixed!important;top:82px!important;left:max(24px,calc((100vw - 1480px)/2))!important;bottom:auto!important;z-index:450!important;width:202px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;padding:8px!important;border:1px solid #303234!important;border-radius:16px!important;background:#191a1b!important;box-shadow:none!important;backdrop-filter:none!important}
-.nav-btn{width:100%!important;min-height:41px!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:11px!important;padding:0 12px!important;border-radius:10px!important;border:1px solid transparent!important;background:transparent!important;color:#b0b2b4!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-align:left!important}
-.nav-btn i{width:16px!important;font-size:13px!important;color:#96999b!important}.nav-btn.active{background:#282a2b!important;border-color:#3b3d3f!important;color:#e5d4ad!important;box-shadow:none!important;text-shadow:none!important}.nav-btn.active i{color:var(--ref-gold)!important;filter:none!important}.nav-btn:hover:not(.active){background:#222425!important;color:#f0f0ee!important}
-.card{background:#191a1b!important;border:1px solid #303234!important;border-radius:16px!important;padding:20px!important;margin-bottom:17px!important;box-shadow:0 8px 22px rgba(0,0,0,.12)!important;backdrop-filter:none!important;min-width:0}
-.card-head{gap:10px!important;margin-bottom:16px!important}.card-ic{width:36px!important;height:36px!important;border-radius:11px!important;background:#242627!important;border:1px solid #3a3c3e!important;color:var(--ref-gold)!important;font-size:14px!important;box-shadow:none!important}.card-title{font-size:19px!important;color:#f1f1ef!important;letter-spacing:0!important}
-.buy-banner{background:#191a1b!important;border:1px solid #303234!important;border-radius:16px!important;padding:16px 18px!important;margin-bottom:17px!important;min-height:72px!important;box-shadow:none!important}.buy-banner:hover{border-color:#4a4c4e!important;background:#1d1e1f!important}.bb-ic{width:38px!important;height:38px!important;border-radius:11px!important;background:#252627!important;border:1px solid #3a3c3e!important;color:#f0b90b!important;box-shadow:none!important}.bb-ic .binance-logo{width:21px;height:21px;display:block}.bb-title{font-size:19px!important;color:#f3f3f1!important}.bb-sub{font-size:11px!important;color:#a5a7a8!important;margin-top:3px!important}.bb-sub b{color:#e6d5ad!important}.bb-arrow{color:#9a9c9e!important}
-.form-grid-3{gap:13px!important}.field label{font-size:10px!important;letter-spacing:.55px!important;color:#a7aaac!important;font-weight:700!important}.field input,.field select{min-height:44px!important;padding:11px 13px!important;border-radius:10px!important;background:#101112!important;border:1px solid #35383a!important;color:#ededeb!important;font-size:13px!important;box-shadow:none!important}.field input:focus,.field select:focus{border-color:#a28f65!important;box-shadow:0 0 0 3px rgba(216,199,156,.09)!important}.field select option{background:#151617;color:#f2f2f0}
-.launch-caption,.lf-note,.lf-cost,.cost-line,.notice{font-size:11px!important}.lf-cost{color:#d6c59e!important}.launch-btn{min-height:46px!important;border-radius:10px!important;background:#d7c69d!important;color:#161616!important;box-shadow:none!important;font-size:12px!important;letter-spacing:.4px!important}.launch-btn:hover:not(:disabled){background:#e6d6b0!important;box-shadow:0 7px 18px rgba(0,0,0,.2)!important;transform:translateY(-1px)!important}.launch-btn.insufficient{background:#2a2c2e!important;color:#9fa2a4!important;border:1px solid #3b3e40!important}
-.groups-head{align-items:center!important}.gh-r .ref,.sq-mini-btn{background:#171819!important;border:1px solid #383a3c!important;color:#c6c8c9!important;border-radius:9px!important;min-height:36px!important}.gh-badge{background:#282a2b!important;border:1px solid #3c3e40!important;color:#e0d0a7!important}.guild-card{background:#202223!important;border:1px solid #383b3d!important;box-shadow:none!important;border-radius:15px!important}.guild-card:hover{transform:translateY(-2px)!important;border-color:#585147!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important}.gc-name{color:#e7d7b3!important}.gc-avatar{box-shadow:none!important;border:1px solid #434548!important}.gc-stats{border-color:#37393b!important}.gc-stat .l{color:#a2a5a7!important}.gc-stat .v{color:#efefed!important}.gc-running{background:rgba(54,201,149,.1)!important;border-color:rgba(54,201,149,.25)!important;color:#69d7ac!important}.gc-running .d{background:#36c995!important;box-shadow:none!important;animation:none!important}
-.empty-groups .box{background:#202223!important;border:1px solid #35383a!important;color:#999!important}.empty-groups .t1{color:#dededb!important}.empty-groups .t2{color:#96999b!important}.toast{background:#202223!important;border:1px solid #444!important;box-shadow:0 12px 28px rgba(0,0,0,.3)!important;backdrop-filter:none!important}
-.avatar-menu{background:#1c1d1e!important;border:1px solid #353739!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important}.avatar-menu button:hover{background:#292b2d!important;color:#e4d3ab!important}
-@media(min-width:1100px){body{padding-bottom:0!important}.shell{padding-bottom:48px!important}}
-@media(max-width:1099px){.topbar{padding:0 16px!important}.shell{width:100%!important;max-width:900px!important;margin:18px auto 0!important;padding:0 18px calc(110px + env(safe-area-inset-bottom))!important}.nav{left:50%!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(620px,100%)!important;min-height:64px!important;flex-direction:row!important;justify-content:space-around!important;gap:3px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;border-radius:15px 15px 0 0!important;border-bottom:0!important;background:rgba(24,25,26,.98)!important}.nav-btn{flex-direction:column!important;justify-content:center!important;gap:4px!important;min-height:48px!important;padding:5px 8px!important;font-size:9px!important;text-align:center!important}.nav-btn i{font-size:15px!important;width:auto!important}.tb-support{display:none!important}}
-@media(max-width:620px){.topbar{height:56px;min-height:56px;padding:0 12px!important}.tb-brand{font-size:17px!important}.tb-right{gap:6px}.tb-pill{padding:6px 8px!important;font-size:10px!important}.tb-avatar{width:31px;height:31px}.shell{padding:12px 11px calc(108px + env(safe-area-inset-bottom))!important}.card{padding:16px!important;border-radius:14px!important;margin-bottom:12px!important}.card-title,.bb-title{font-size:18px!important}.buy-banner{padding:13px!important}.form-grid-3{grid-template-columns:1fr!important}.groups-head{align-items:flex-start!important}.gh-r{width:100%;justify-content:space-between}.gc-stats{gap:4px}.gc-stat .v{font-size:11px!important}}
-@media(prefers-reduced-motion:reduce){.guild-card,.nav-btn,.launch-btn{animation:none!important;transition:none!important}}
+/* Product-style selectors — keep native values for the existing launch logic. */
+.launch-product-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:16px;align-items:start;margin-bottom:14px}
+.launch-product-side{display:grid;gap:14px;min-width:0}
+.native-choice{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.region-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.region-product{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:58px;padding:10px 11px;border:1px solid var(--line2);border-radius:12px;background:rgba(9,12,16,.72);color:var(--text);text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.region-product:hover{border-color:rgba(216,207,188,.45);background:rgba(255,255,255,.045);transform:translateY(-1px)}
+.region-product.selected{border-color:var(--gold);background:linear-gradient(145deg,rgba(216,207,188,.12),rgba(216,207,188,.035));box-shadow:inset 0 0 0 1px rgba(216,207,188,.08)}
+.region-flag{font-size:22px;line-height:1;flex:0 0 auto;filter:saturate(.92)}
+.region-copy{display:grid;gap:2px;min-width:0}
+.region-copy b{font-size:11px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.region-copy small{font:9px/1.2 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.02em}
+.region-check{position:absolute;right:8px;top:8px;font-size:11px;color:var(--gold);opacity:0;transform:scale(.7);transition:opacity .18s ease,transform .18s ease}
+.region-product.selected .region-check{opacity:1;transform:scale(1)}
+.bot-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bot-product{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:130px;padding:10px 7px 9px;border:1px solid var(--line2);border-radius:13px;background:rgba(9,12,16,.78);color:var(--text);cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.bot-product:hover{transform:translateY(-2px);border-color:rgba(216,207,188,.42);background:rgba(255,255,255,.045)}
+.bot-product.selected{border-color:var(--gold);background:linear-gradient(155deg,rgba(216,207,188,.13),rgba(216,207,188,.035));box-shadow:inset 0 0 0 1px rgba(216,207,188,.09),0 7px 20px rgba(0,0,0,.16)}
+.bot-product-art{width:100%;height:61px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border:1px solid rgba(255,255,255,.055)}
+.bot-product-art img{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
+.bot-art-fallback{font:800 23px/1 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:-.06em}
+.bot-product>b{font-size:11px;font-weight:850;color:var(--text);text-align:center;line-height:1.25}
+.bot-product>small{font-size:9px;color:var(--muted);font-weight:700;text-align:center;line-height:1.25}
+.bot-product em{position:absolute;top:6px;right:6px;padding:3px 5px;border-radius:4px;background:var(--gold);color:#171811;font:900 7px/1 'Inter',sans-serif;letter-spacing:.04em;font-style:normal}
+.region-product:focus-visible,.bot-product:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.launch-product-layout{grid-template-columns:1fr}.launch-product-side{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+@media(max-width:620px){.launch-product-side{grid-template-columns:1fr}.region-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bot-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bot-product{min-height:118px;padding:8px 4px}.bot-product-art{height:54px}.bot-product>b{font-size:10px}.bot-product>small{font-size:8px}.bot-product em{font-size:6px;top:4px;right:4px}}
+@media(prefers-reduced-motion:reduce){.region-product,.bot-product,.region-check{transition:none!important}}
+
 </style>
 </head>
 <body>
-<div class="kn-page-loader" id="kn-page-loader" aria-hidden="true">
-  <div class="kn-loader-inner">
-    <div class="kn-loader-emblem"><img src="../assets/guild-emblem.png?v=3" alt=""></div>
-    <div class="kn-loader-brand">KNIGHT <span>GLORY</span></div>
-    <div class="kn-loader-line"><i></i></div>
-    <div class="kn-loader-copy">Preparing your workspace</div>
-  </div>
-</div>
 
 <!-- Topbar -->
 <div class="topbar">
@@ -847,8 +814,7 @@ html,body{background:#0b0b0c!important}
         <div class="tb-pill pro-badge" aria-label="PRO badge"><i class="fa-solid fa-crown pro-mark" aria-hidden="true"></i><span>PRO</span></div>
     </div>
     <div class="tb-right">
-        <button type="button" class="tb-pill tb-credit-action" onclick="openBuyCredits()" aria-label="Buy credits"><i class="fa-solid fa-coins"></i><span id="credits-value">0</span> credits <b class="credit-plus">+</b></button>
-        <button type="button" class="tb-support" onclick="contactTelegram()"><i class="fa-regular fa-message"></i> Support</button>
+        <div class="tb-pill"><i class="fa-solid fa-coins"></i><span id="credits-value">0</span> credits</div>
         <button class="tb-avatar" id="tb-avatar" onclick="toggleAvatarMenu()">U</button>
     </div>
 </div>
@@ -865,10 +831,10 @@ html,body{background:#0b0b0c!important}
     <div class="tab-page active" id="page-home">
         <div class="buy-banner" onclick="openBuyCredits()">
             <div class="bb-left">
-                <div class="bb-ic"><svg class="binance-logo" viewBox="0 0 24 24" role="img" aria-label="Binance" xmlns="http://www.w3.org/2000/svg"><path fill="#F0B90B" d="m7.068 12-2.03 2.03L3.003 12l2.03-2.03zm4.935-4.935 3.482 3.483 2.03-2.03L12.003 3 6.485 8.518l2.03 2.03zm6.964 2.905L16.937 12l2.03 2.03L21 12l-2.033-2.03zm-6.964 6.965L8.52 13.452l-2.03 2.03L12.003 21l5.512-5.518-2.03-2.03zm0-2.905 2.03-2.03-2.03-2.03L9.967 12z"/></svg></div>
+                <div class="bb-ic"><i class="fa-solid fa-cart-shopping"></i></div>
                 <div>
                     <div class="bb-title">Buy Credits</div>
-                    <div class="bb-sub"><span>Secure checkout with <b>Binance Pay</b></span></div>
+                    <div class="bb-sub"><span>Secure checkout</span><span><b>Binance Pay</b></span></div>
                 </div>
             </div>
             <i class="fa-solid fa-chevron-down bb-arrow"></i>
@@ -879,10 +845,22 @@ html,body{background:#0b0b0c!important}
             <div class="launch-steps" aria-label="Guild launch steps"><div class="launch-step current"><span>01</span><b>Guild details</b></div><i class="step-line"></i><div class="launch-step"><span>02</span><b>Bot setup</b></div><i class="step-line"></i><div class="launch-step"><span>03</span><b>Launch</b></div></div>
             <div class="launch-caption"><i class="fa-solid fa-sparkles"></i><span>Choose your region, enter the clan ID, then set your bot count.</span></div>
 
-            <div class="form-grid-3">
-                <div class="field"><label><i class="fa-solid fa-earth-asia"></i>Region</label>
-                    <select id="g-region">
-                        <option value="BD">BD - Bangladesh</option>
+            <div class="launch-product-layout">
+                <section class="field region-product-field">
+                    <label><i class="fa-solid fa-earth-asia"></i> Choose Country / Region</label>
+                    <div class="region-product-grid" id="region-product-grid" role="group" aria-label="Choose country or region">
+                        <button type="button" class="region-product selected" data-region="BD" aria-pressed="true"><span class="region-flag">🇧🇩</span><span class="region-copy"><b>Bangladesh</b><small>BD Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="IND" aria-pressed="false"><span class="region-flag">🇮🇳</span><span class="region-copy"><b>India</b><small>IND Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="ID" aria-pressed="false"><span class="region-flag">🇮🇩</span><span class="region-copy"><b>Indonesia</b><small>ID Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="ME" aria-pressed="false"><span class="region-flag">🌐</span><span class="region-copy"><b>Middle East</b><small>ME Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="PK" aria-pressed="false"><span class="region-flag">🇵🇰</span><span class="region-copy"><b>Pakistan</b><small>PK Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="VN" aria-pressed="false"><span class="region-flag">🇻🇳</span><span class="region-copy"><b>Vietnam</b><small>VN Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="TH" aria-pressed="false"><span class="region-flag">🇹🇭</span><span class="region-copy"><b>Thailand</b><small>TH Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="BR" aria-pressed="false"><span class="region-flag">🇧🇷</span><span class="region-copy"><b>Brazil</b><small>BR Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                        <button type="button" class="region-product" data-region="NA" aria-pressed="false"><span class="region-flag">🌎</span><span class="region-copy"><b>North America</b><small>NA Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
+                    </div>
+                    <select id="g-region" class="native-choice" aria-hidden="true" tabindex="-1">
+                        <option value="BD" selected>BD - Bangladesh</option>
                         <option value="IND">IND - India</option>
                         <option value="ID">ID - Indonesia</option>
                         <option value="ME">ME - Middle East</option>
@@ -891,20 +869,34 @@ html,body{background:#0b0b0c!important}
                         <option value="TH">TH - Thailand</option>
                         <option value="BR">BR - Brazil</option>
                         <option value="NA">NA - North America</option>
-                    </select></div>
-                <div class="field"><label><i class="fa-solid fa-users"></i>Clan ID</label>
-                    <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric"></div>
-                <div class="field"><label><i class="fa-solid fa-robot"></i>Squad Size</label>
-                    <select id="g-count">
-                        <option value="1">1 Bot</option>
-                        <option value="2">2 Bots</option>
-                        <option value="3">3 Bots</option>
-                        <option value="4" selected>4 Bots (Full Squad)</option>
-                    </select></div>
+                    </select>
+                </section>
+
+                <div class="launch-product-side">
+                    <div class="field clan-product-field">
+                        <label><i class="fa-solid fa-users"></i> Clan ID</label>
+                        <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric" autocomplete="off">
+                    </div>
+                    <section class="field bot-product-field">
+                        <label><i class="fa-solid fa-robot"></i> Select Bot Package</label>
+                        <div class="bot-product-grid" id="bot-product-grid" role="group" aria-label="Choose number of bots">
+                            <button type="button" class="bot-product" data-count="1" aria-pressed="false"><span class="bot-product-art"><img src="/assets/1.png" alt="One bot" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>01</span></span><b>Solo</b><small>1 Bot · 1 Credit</small></button>
+                            <button type="button" class="bot-product" data-count="2" aria-pressed="false"><span class="bot-product-art"><img src="/assets/2.png" alt="Two bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>02</span></span><b>Duo</b><small>2 Bots · 2 Credits</small></button>
+                            <button type="button" class="bot-product" data-count="3" aria-pressed="false"><span class="bot-product-art"><img src="/assets/3.png" alt="Three bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>03</span></span><b>Trio</b><small>3 Bots · 3 Credits</small></button>
+                            <button type="button" class="bot-product selected" data-count="4" aria-pressed="true"><span class="bot-product-art"><img src="/assets/4.png" alt="Four bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>04</span></span><b>Full Squad</b><small>4 Bots · 4 Credits</small><em>POPULAR</em></button>
+                        </div>
+                        <select id="g-count" class="native-choice" aria-hidden="true" tabindex="-1">
+                            <option value="1">1 Bot</option>
+                            <option value="2">2 Bots</option>
+                            <option value="3">3 Bots</option>
+                            <option value="4" selected>4 Bots (Full Squad)</option>
+                        </select>
+                    </section>
+                </div>
             </div>
 
             <div class="launch-footer">
-                <div class="lf-note"><i class="fa-solid fa-shield-halved"></i><span>Isolated 4-bot squads run independently in parallel.</span></div>
+                <div class="lf-note"><i class="fa-solid fa-shield-halved"></i><span>Each selected bot package runs independently in parallel.</span></div>
                 <div class="lf-cost">Cost: <span id="g-cost">4 credits</span></div>
             </div>
 
@@ -2380,9 +2372,9 @@ document.addEventListener("click", e => {
     }
 });
 
-// Buy Credits → Binance Pay checkout
+// Buy Credits → built-in Binance Pay credit shop
 function openBuyCredits(){
-    window.location.href = "crshop.html";
+    window.location.href = "/crshop";
 }
 
 // Notice system
@@ -2422,6 +2414,35 @@ async function logout(){
 
 document.getElementById("g-count").addEventListener("change", updateLaunchButton);
 
+// Product-card selectors update the original form controls, preserving launchGroup().
+(function initLaunchProductCards(){
+    const regionSelect = document.getElementById("g-region");
+    const countSelect = document.getElementById("g-count");
+    const regionCards = document.querySelectorAll("[data-region]");
+    const botCards = document.querySelectorAll("[data-count]");
+
+    regionCards.forEach(card => card.addEventListener("click", () => {
+        regionSelect.value = card.dataset.region;
+        regionCards.forEach(item => {
+            const selected = item === card;
+            item.classList.toggle("selected", selected);
+            item.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+        regionSelect.dispatchEvent(new Event("change", {bubbles:true}));
+    }));
+
+    botCards.forEach(card => card.addEventListener("click", () => {
+        countSelect.value = card.dataset.count;
+        botCards.forEach(item => {
+            const selected = item === card;
+            item.classList.toggle("selected", selected);
+            item.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+        countSelect.dispatchEvent(new Event("change", {bubbles:true}));
+        updateLaunchButton();
+    }));
+})();
+
 setInterval(()=>{
     if(document.visibilityState !== "visible") return;
     const el = document.getElementById("last-updated");
@@ -2451,9 +2472,6 @@ document.addEventListener("visibilitychange", ()=>{
 });
 
 loadMe().then(()=>{ loadBots(); checkNotices(); });
-</script>
-<script>
-(()=>{const el=document.getElementById('kn-page-loader');if(!el)return;const done=()=>{requestAnimationFrame(()=>{el.classList.add('is-hidden');setTimeout(()=>el.remove(),260);});};if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',done,{once:true});}else{setTimeout(done,80);}})();
 </script>
 </body>
 </html>
