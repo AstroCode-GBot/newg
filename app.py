@@ -84,6 +84,28 @@ CLAN_HISTORY_FILE = os.path.join(CURRENT_DIR, "clan_history.json")
 USERS_FILE = os.path.join(CURRENT_DIR, "users.json")
 COUPONS_FILE = os.path.join(CURRENT_DIR, "coupons.json")
 NOTICES_FILE = os.path.join(CURRENT_DIR, "notices.json")
+# Binance Pay verification — secrets are supplied through environment variables.
+BINANCE_VERIFY_URL = os.environ.get(
+    "BINANCE_VERIFY_URL",
+    "https://api-astroinfotools.42web.io/crAPI/binance-api.php?action=verify",
+).strip()
+BINANCE_VERIFY_API_KEY = os.environ.get("BINANCE_VERIFY_API_KEY", "").strip()
+BINANCE_PAY_LINK = os.environ.get("BINANCE_PAY_LINK", "").strip()
+# Defaults follow the existing Buy Credits banner (Basic 1 USDT, Premium 20 USDT).
+# Adjust credit quantities through Render environment variables if your rate differs.
+BINANCE_PAYMENT_PACKAGES = {
+    "basic": {
+        "id": "basic", "name": "Basic", "amount": os.environ.get("BINANCE_BASIC_AMOUNT_USDT", "1.00"),
+        "credits": max(1, int(os.environ.get("BINANCE_BASIC_CREDITS", "1"))),
+        "description": "A simple credit top-up", "badge": "STARTER",
+    },
+    "premium": {
+        "id": "premium", "name": "Premium", "amount": os.environ.get("BINANCE_PREMIUM_AMOUNT_USDT", "20.00"),
+        "credits": max(1, int(os.environ.get("BINANCE_PREMIUM_CREDITS", "20"))),
+        "description": "More credits in one purchase", "badge": "BEST VALUE",
+    },
+}
+BINANCE_PAYMENT_LOCK = asyncio.Lock()
 TEAMS_DIR = os.path.join(CURRENT_DIR, "teams")
 TEMPLATES_DIR = os.path.join(CURRENT_DIR, "templates")
 ASSETS_DIR = os.path.join(CURRENT_DIR, "assets")
@@ -2533,6 +2555,14 @@ async def serve_dashboard(request):
     return aiohttp.web.Response(text="<h1>KNT GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
 
 
+async def serve_crshop(request):
+    path = os.path.join(TEMPLATES_DIR, "crshop.html")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return aiohttp.web.Response(text=f.read(), content_type="text/html", charset="utf-8")
+    return aiohttp.web.Response(text="<h1>Credit shop is not installed</h1>", status=404, content_type="text/html")
+
+
 async def serve_login(request):
     path = os.path.join(TEMPLATES_DIR, "login.html")
     if os.path.exists(path):
@@ -2962,6 +2992,233 @@ async def api_me(request):
         "credits": user_rec.get("credits", 0),
         "guilds": user_rec.get("guilds", []),
     })
+
+
+# ==================== BINANCE PAY CREDIT TOP-UPS ====================
+def _payment_public_packages() -> list:
+    """Return only public package details; never expose server credentials."""
+    out = []
+    for package_id, package in BINANCE_PAYMENT_PACKAGES.items():
+        try:
+            amount = str(package.get("amount", "")).strip()
+            from decimal import Decimal
+            amount_value = Decimal(amount)
+            credits = int(package.get("credits", 0))
+            if not amount_value.is_finite() or amount_value <= 0 or credits <= 0:
+                continue
+        except (TypeError, ValueError):
+            continue
+        out.append({
+            "id": package_id,
+            "name": str(package.get("name") or package_id.title()),
+            "amount": amount,
+            "currency": "USDT",
+            "credits": credits,
+            "description": str(package.get("description") or ""),
+            "badge": str(package.get("badge") or ""),
+        })
+    return out
+
+
+def _save_users_atomic_for_payment(users: dict) -> None:
+    """Persist both the credit balance and used-order ledger in one atomic file replace."""
+    tmp_path = USERS_FILE + ".binance.tmp"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(users, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, USERS_FILE)
+    finally:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+
+
+async def api_payment_packages(request):
+    session = _current_user(request)
+    if not session:
+        return aiohttp.web.json_response({"ok": False, "error": "Not logged in"}, status=401)
+    pay_link = BINANCE_PAY_LINK if BINANCE_PAY_LINK.startswith(("https://", "http://")) else ""
+    return aiohttp.web.json_response({
+        "ok": True,
+        "packages": _payment_public_packages(),
+        "pay_link": pay_link,
+        "payment_ready": bool(BINANCE_VERIFY_API_KEY and BINANCE_VERIFY_URL),
+        "checkout_ready": bool(pay_link),
+    })
+
+
+async def api_payment_verify(request):
+    """Verify a Binance Pay order server-side and credit the signed-in user once."""
+    session = _current_user(request)
+    if not session:
+        return aiohttp.web.json_response({"ok": False, "error": "Please sign in again."}, status=401)
+
+    if not BINANCE_VERIFY_API_KEY:
+        return aiohttp.web.json_response({
+            "ok": False,
+            "error": "Binance verification is not configured. Set BINANCE_VERIFY_API_KEY in the server environment.",
+        }, status=503)
+
+    try:
+        body = await request.json()
+    except Exception:
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid request."}, status=400)
+    if not isinstance(body, dict):
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid request."}, status=400)
+
+    order_id = str(body.get("order_id", "")).strip()
+    package_id = str(body.get("package_id", "")).strip().lower()
+    if not order_id or len(order_id) > 128 or re.search(r"[\x00-\x1f\x7f]", order_id):
+        return aiohttp.web.json_response({"ok": False, "error": "Enter a valid Binance Pay Order ID."}, status=400)
+
+    package = BINANCE_PAYMENT_PACKAGES.get(package_id)
+    if not package:
+        return aiohttp.web.json_response({"ok": False, "error": "Select a valid credit package."}, status=400)
+
+    try:
+        from decimal import Decimal, InvalidOperation
+        expected_amount = Decimal(str(package.get("amount", "0"))).quantize(Decimal("0.00000001"))
+        credits_to_add = int(package.get("credits", 0))
+        if expected_amount <= 0 or credits_to_add <= 0:
+            raise InvalidOperation
+    except Exception:
+        return aiohttp.web.json_response({"ok": False, "error": "This package is not configured correctly."}, status=500)
+
+    username = str(session.get("username", "")).strip().lower()
+    if not username:
+        return aiohttp.web.json_response({"ok": False, "error": "Invalid user session."}, status=401)
+
+    # Serialize verification/crediting to prevent concurrent duplicate credit grants.
+    async with BINANCE_PAYMENT_LOCK:
+        users = load_users()
+        user_rec = users.get(username)
+        if not isinstance(user_rec, dict):
+            return aiohttp.web.json_response({"ok": False, "error": "User account was not found."}, status=404)
+
+        # The ledger is stored in users.json alongside the balance, so both are saved atomically.
+        for owner_name, owner_rec in users.items():
+            if not isinstance(owner_rec, dict):
+                continue
+            order_ledger = owner_rec.get("binance_payment_orders", {})
+            if not isinstance(order_ledger, dict) or order_id not in order_ledger:
+                continue
+            previous = order_ledger[order_id]
+            if str(owner_name).lower() == username:
+                return aiohttp.web.json_response({
+                    "ok": True,
+                    "already_credited": True,
+                    "credits_added": int(previous.get("credits", 0)),
+                    "new_balance": int(user_rec.get("credits", 0)),
+                    "message": "This order was already verified and credited to your account.",
+                })
+            return aiohttp.web.json_response({"ok": False, "error": "This payment order has already been used."}, status=409)
+
+        request_payload = {
+            "order_id": order_id,
+            "expected_amount": format(expected_amount, "f"),
+            "currency": "USDT",
+        }
+        try:
+            timeout = httpx.Timeout(18.0, connect=7.0)
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+                upstream = await client.post(
+                    BINANCE_VERIFY_URL,
+                    json=request_payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "X-API-Key": BINANCE_VERIFY_API_KEY,
+                    },
+                )
+            try:
+                verification = upstream.json()
+            except Exception:
+                verification = {}
+        except httpx.TimeoutException:
+            return aiohttp.web.json_response({
+                "ok": False,
+                "error": "Verification timed out. Wait a moment and retry; do not pay again.",
+            }, status=504)
+        except httpx.HTTPError:
+            return aiohttp.web.json_response({"ok": False, "error": "Could not reach the Binance verification service."}, status=502)
+
+        if upstream.status_code == 409:
+            return aiohttp.web.json_response({"ok": False, "error": "This payment order has already been used."}, status=409)
+        if upstream.status_code == 404:
+            return aiohttp.web.json_response({"ok": False, "error": "Order not found. Wait a few seconds and retry."}, status=404)
+        if not isinstance(verification, dict) or verification.get("status") != "success":
+            message = "Payment could not be verified. Check the Order ID and try again."
+            if isinstance(verification, dict):
+                message = str(verification.get("message") or verification.get("error") or message)[:240]
+            return aiohttp.web.json_response({"ok": False, "error": message}, status=400 if upstream.status_code < 500 else 502)
+
+        # The upstream call awaited network I/O; reload the latest file before writing
+        # so a concurrent coupon/admin/user update cannot be overwritten by a stale snapshot.
+        users = load_users()
+        user_rec = users.get(username)
+        if not isinstance(user_rec, dict):
+            return aiohttp.web.json_response({"ok": False, "error": "User account was not found after verification."}, status=404)
+        for owner_name, owner_rec in users.items():
+            if not isinstance(owner_rec, dict):
+                continue
+            owner_orders = owner_rec.get("binance_payment_orders", {})
+            if isinstance(owner_orders, dict) and order_id in owner_orders:
+                if str(owner_name).lower() == username:
+                    previous = owner_orders[order_id]
+                    return aiohttp.web.json_response({
+                        "ok": True,
+                        "already_credited": True,
+                        "credits_added": int(previous.get("credits", 0)),
+                        "new_balance": int(user_rec.get("credits", 0)),
+                        "message": "This order was already verified and credited to your account.",
+                    })
+                return aiohttp.web.json_response({"ok": False, "error": "This payment order has already been used."}, status=409)
+
+        paid_data = verification.get("data") if isinstance(verification.get("data"), dict) else {}
+        returned_currency = str(paid_data.get("currency") or "USDT").upper()
+        if returned_currency != "USDT":
+            return aiohttp.web.json_response({"ok": False, "error": "Verified payment currency does not match USDT."}, status=400)
+        returned_amount = paid_data.get("amount")
+        if returned_amount is not None:
+            try:
+                from decimal import Decimal
+                actual_amount = Decimal(str(returned_amount)).quantize(Decimal("0.00000001"))
+                if actual_amount != expected_amount:
+                    return aiohttp.web.json_response({"ok": False, "error": "Paid amount does not match the selected package."}, status=400)
+            except Exception:
+                return aiohttp.web.json_response({"ok": False, "error": "Payment service returned an invalid amount."}, status=502)
+
+        old_balance = int(user_rec.get("credits", 0) or 0)
+        new_balance = old_balance + credits_to_add
+        user_rec["credits"] = new_balance
+        user_rec.setdefault("binance_payment_orders", {})[order_id] = {
+            "package_id": package_id,
+            "amount": format(expected_amount, "f"),
+            "currency": "USDT",
+            "credits": credits_to_add,
+            "verified_at": time.time(),
+            "provider_transaction_id": str(paid_data.get("transaction_id") or paid_data.get("transactionId") or "")[:128],
+        }
+        try:
+            _save_users_atomic_for_payment(users)
+        except Exception as exc:
+            bot_state.log(f"[PAYMENT] Could not persist verified order {order_id[:12]}…: {exc}", "error")
+            return aiohttp.web.json_response({"ok": False, "error": "Payment verified but credit save failed. Contact support with your Order ID."}, status=500)
+
+        bot_state.log(f"[PAYMENT] Credited {credits_to_add} credits to @{username} via Binance Pay.", "success")
+        return aiohttp.web.json_response({
+            "ok": True,
+            "already_credited": False,
+            "credits_added": credits_to_add,
+            "new_balance": new_balance,
+            "amount": format(expected_amount, "f"),
+            "currency": "USDT",
+            "message": "Payment verified. Credits have been added to your account.",
+        })
 
 
 async def api_redeem(request):
@@ -4108,6 +4365,7 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/", serve_login)
     app.router.add_get("/login", serve_login)
     app.router.add_get("/dashboard", serve_dashboard)
+    app.router.add_get("/crshop", serve_crshop)
     app.router.add_get("/index", serve_index)
     app.router.add_get("/knt", serve_admin)
     app.router.add_get("/knt/", serve_admin)
@@ -4142,6 +4400,8 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_post("/api/auth/login", api_login)
     app.router.add_post("/api/auth/logout", api_logout)
     app.router.add_get("/api/auth/me", api_me)
+    app.router.add_get("/api/user/payment/packages", api_payment_packages)
+    app.router.add_post("/api/user/payment/verify", api_payment_verify)
     app.router.add_post("/api/user/redeem", api_redeem)
     app.router.add_post("/api/user/start_guild", api_start_guild)
     app.router.add_post("/api/user/change_password", api_change_password)
