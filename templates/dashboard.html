@@ -773,23 +773,11 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .gc-bar-actions{align-items:center;flex-wrap:wrap}
 @media(max-width:420px){.gc-owner-tag{font-size:8px!important;padding:4px 6px!important}.gc-bar-actions{gap:6px}}
 
-/* Product-style selectors — keep native values for the existing launch logic. */
-.launch-product-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:16px;align-items:start;margin-bottom:14px}
-.launch-product-side{display:grid;gap:14px;min-width:0}
+/* Product selectors — bot package first, then compact country cards. */
+.launch-product-layout.launch-product-flow{display:grid;grid-template-columns:1fr;gap:13px;align-items:start;margin-bottom:14px}
+.launch-product-flow .launch-product-side{display:contents}
 .native-choice{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
-.region-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.region-product{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:58px;padding:10px 11px;border:1px solid var(--line2);border-radius:12px;background:rgba(9,12,16,.72);color:var(--text);text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
-.region-product:hover{border-color:rgba(216,207,188,.45);background:rgba(255,255,255,.045);transform:translateY(-1px)}
-.region-product.selected{border-color:var(--gold);background:linear-gradient(145deg,rgba(216,207,188,.12),rgba(216,207,188,.035));box-shadow:inset 0 0 0 1px rgba(216,207,188,.08)}
-.region-art{width:34px;height:24px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
-.region-flag{display:block;width:100%;height:100%;object-fit:cover;line-height:1}
-.region-flag-fallback{font:800 9px/1 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:.02em}
-.region-copy{padding-right:10px}
-.region-copy{display:grid;gap:2px;min-width:0}
-.region-copy b{font-size:11px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.region-copy small{font:9px/1.2 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.02em}
-.region-check{position:absolute;right:8px;top:8px;font-size:11px;color:var(--gold);opacity:0;transform:scale(.7);transition:opacity .18s ease,transform .18s ease}
-.region-product.selected .region-check{opacity:1;transform:scale(1)}
+.bot-product-field{min-width:0}
 .bot-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .bot-product{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:130px;padding:10px 7px 9px;border:1px solid var(--line2);border-radius:13px;background:rgba(9,12,16,.78);color:var(--text);cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
 .bot-product:hover{transform:translateY(-2px);border-color:rgba(216,207,188,.42);background:rgba(255,255,255,.045)}
@@ -800,10 +788,28 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .bot-product>b{font-size:11px;font-weight:850;color:var(--text);text-align:center;line-height:1.25}
 .bot-product>small{font-size:9px;color:var(--muted);font-weight:700;text-align:center;line-height:1.25}
 .bot-product em{position:absolute;top:6px;right:6px;padding:3px 5px;border-radius:4px;background:var(--gold);color:#171811;font:900 7px/1 'Inter',sans-serif;letter-spacing:.04em;font-style:normal}
+.region-product-field{min-width:0;padding-top:2px;animation:regionReveal .22s ease-out both}
+.region-product-field[hidden]{display:none!important}
+@keyframes regionReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.region-label-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.region-label-row label{margin:0}
+.region-hint{font:8px/1.2 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.region-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.region-product{position:relative;display:flex;align-items:center;gap:7px;min-width:0;min-height:43px;padding:6px 8px;border:1px solid var(--line2);border-radius:9px;background:rgba(9,12,16,.72);color:var(--text);text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease}
+.region-product:hover{border-color:rgba(216,207,188,.45);background:rgba(255,255,255,.045);transform:translateY(-1px)}
+.region-product.selected{border-color:var(--gold);background:linear-gradient(145deg,rgba(216,207,188,.12),rgba(216,207,188,.035));box-shadow:inset 0 0 0 1px rgba(216,207,188,.08)}
+.region-art{width:27px;height:19px;flex:0 0 27px;display:grid;place-items:center;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.region-flag{display:block;width:100%;height:100%;object-fit:cover;line-height:1}
+.region-flag-fallback{font:800 8px/1 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:.02em}
+.region-copy{display:grid;gap:1px;min-width:0;padding-right:9px}
+.region-copy b{font-size:10px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.region-copy small{font:8px/1.15 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.01em}
+.region-check{position:absolute;right:5px;top:5px;font-size:9px;color:var(--gold);opacity:0;transform:scale(.7);transition:opacity .16s ease,transform .16s ease}
+.region-product.selected .region-check{opacity:1;transform:scale(1)}
 .region-product:focus-visible,.bot-product:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:900px){.launch-product-layout{grid-template-columns:1fr}.launch-product-side{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
-@media(max-width:620px){.launch-product-side{grid-template-columns:1fr}.region-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bot-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bot-product{min-height:118px;padding:8px 4px}.bot-product-art{height:54px}.bot-product>b{font-size:10px}.bot-product>small{font-size:8px}.bot-product em{font-size:6px;top:4px;right:4px}}
-@media(prefers-reduced-motion:reduce){.region-product,.bot-product,.region-check{transition:none!important}}
+@media(max-width:900px){.launch-product-layout.launch-product-flow{grid-template-columns:1fr}}
+@media(max-width:620px){.bot-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bot-product{min-height:112px;padding:8px 4px}.bot-product-art{height:50px}.bot-product>b{font-size:10px}.bot-product>small{font-size:8px}.bot-product em{font-size:6px;top:4px;right:4px}.region-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.region-product{min-height:40px;padding:5px 7px}.region-art{width:25px;height:18px;flex-basis:25px}.region-copy b{font-size:9px}.region-copy small{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.region-product,.bot-product,.region-check,.region-product-field{transition:none!important;animation:none!important}}
 
 </style>
 </head>
@@ -848,9 +854,25 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
             <div class="launch-steps" aria-label="Guild launch steps"><div class="launch-step current"><span>01</span><b>Guild details</b></div><i class="step-line"></i><div class="launch-step"><span>02</span><b>Bot setup</b></div><i class="step-line"></i><div class="launch-step"><span>03</span><b>Launch</b></div></div>
             <div class="launch-caption"><i class="fa-solid fa-sparkles"></i><span>Choose your region, enter the clan ID, then set your bot count.</span></div>
 
-            <div class="launch-product-layout">
-                <section class="field region-product-field">
-                    <label><i class="fa-solid fa-earth-asia"></i> Choose Country / Region</label>
+            <div class="launch-product-layout launch-product-flow">
+                <section class="field bot-product-field">
+                    <label><i class="fa-solid fa-robot"></i> 1. Select Bot Package</label>
+                    <div class="bot-product-grid" id="bot-product-grid" role="group" aria-label="Choose number of bots">
+                            <button type="button" class="bot-product" data-count="1" aria-pressed="false"><span class="bot-product-art"><img src="/assets/1.png" alt="One bot" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>01</span></span><b>Solo</b><small>1 Bot · 1 Credit</small></button>
+                            <button type="button" class="bot-product" data-count="2" aria-pressed="false"><span class="bot-product-art"><img src="/assets/2.png" alt="Two bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>02</span></span><b>Duo</b><small>2 Bots · 2 Credits</small></button>
+                            <button type="button" class="bot-product" data-count="3" aria-pressed="false"><span class="bot-product-art"><img src="/assets/3.png" alt="Three bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>03</span></span><b>Trio</b><small>3 Bots · 3 Credits</small></button>
+                            <button type="button" class="bot-product" data-count="4" aria-pressed="false"><span class="bot-product-art"><img src="/assets/4.png" alt="Four bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>04</span></span><b>Full Squad</b><small>4 Bots · 4 Credits</small><em>POPULAR</em></button>
+                        </div>
+                    <select id="g-count" class="native-choice" aria-hidden="true" tabindex="-1">
+                        <option value="1">1 Bot</option>
+                        <option value="2">2 Bots</option>
+                        <option value="3">3 Bots</option>
+                        <option value="4" selected>4 Bots (Full Squad)</option>
+                    </select>
+                </section>
+
+                <section class="field region-product-field" id="region-selection" hidden>
+                    <div class="region-label-row"><label><i class="fa-solid fa-earth-asia"></i> 2. Choose Country / Region</label><span class="region-hint">Select server</span></div>
                     <div class="region-product-grid" id="region-product-grid" role="group" aria-label="Choose country or region">
                         <button type="button" class="region-product selected" data-region="BD" aria-pressed="true"><span class="region-art"><img class="region-flag" src="/assets/BD.png" alt="Bangladesh flag" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="region-flag-fallback" hidden>BD</span></span><span class="region-copy"><b>Bangladesh</b><small>BD Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
                         <button type="button" class="region-product" data-region="IND" aria-pressed="false"><span class="region-art"><img class="region-flag" src="/assets/IND.png" alt="India flag" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="region-flag-fallback" hidden>IND</span></span><span class="region-copy"><b>India</b><small>IND Server</small></span><i class="fa-solid fa-check-circle region-check"></i></button>
@@ -875,26 +897,9 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
                     </select>
                 </section>
 
-                <div class="launch-product-side">
-                    <div class="field clan-product-field">
-                        <label><i class="fa-solid fa-users"></i> Clan ID</label>
-                        <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric" autocomplete="off">
-                    </div>
-                    <section class="field bot-product-field">
-                        <label><i class="fa-solid fa-robot"></i> Select Bot Package</label>
-                        <div class="bot-product-grid" id="bot-product-grid" role="group" aria-label="Choose number of bots">
-                            <button type="button" class="bot-product" data-count="1" aria-pressed="false"><span class="bot-product-art"><img src="/assets/1.png" alt="One bot" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>01</span></span><b>Solo</b><small>1 Bot · 1 Credit</small></button>
-                            <button type="button" class="bot-product" data-count="2" aria-pressed="false"><span class="bot-product-art"><img src="/assets/2.png" alt="Two bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>02</span></span><b>Duo</b><small>2 Bots · 2 Credits</small></button>
-                            <button type="button" class="bot-product" data-count="3" aria-pressed="false"><span class="bot-product-art"><img src="/assets/3.png" alt="Three bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>03</span></span><b>Trio</b><small>3 Bots · 3 Credits</small></button>
-                            <button type="button" class="bot-product selected" data-count="4" aria-pressed="true"><span class="bot-product-art"><img src="/assets/4.png" alt="Four bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>04</span></span><b>Full Squad</b><small>4 Bots · 4 Credits</small><em>POPULAR</em></button>
-                        </div>
-                        <select id="g-count" class="native-choice" aria-hidden="true" tabindex="-1">
-                            <option value="1">1 Bot</option>
-                            <option value="2">2 Bots</option>
-                            <option value="3">3 Bots</option>
-                            <option value="4" selected>4 Bots (Full Squad)</option>
-                        </select>
-                    </section>
+                <div class="field clan-product-field">
+                    <label><i class="fa-solid fa-users"></i> 3. Clan ID</label>
+                    <input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric" autocomplete="off">
                 </div>
             </div>
 
@@ -903,8 +908,8 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
                 <div class="lf-cost">Cost: <span id="g-cost">4 credits</span></div>
             </div>
 
-            <button class="launch-btn" id="launch-btn" onclick="launchGroup()">
-                <i class="fa-solid fa-bolt"></i><span id="launch-text">Insufficient Credits</span>
+            <button class="launch-btn insufficient" id="launch-btn" onclick="launchGroup()" disabled>
+                <i class="fa-solid fa-bolt"></i><span id="launch-text">Select Bot Package First</span>
             </button>
         </div>
 
@@ -1138,10 +1143,17 @@ async function loadMe(){
 
 function updateLaunchButton(){
     const count = parseInt(document.getElementById("g-count").value, 10) || 1;
+    const botChosen = Boolean(document.querySelector(".bot-product.selected"));
     document.getElementById("g-cost").innerText = count + " credit" + (count > 1 ? "s" : "");
     const btn = document.getElementById("launch-btn");
     const txt = document.getElementById("launch-text");
     if(btn.dataset.loading === "true") return;
+    if(!botChosen){
+        btn.disabled = true;
+        btn.classList.add("insufficient");
+        txt.innerText = "Select Bot Package First";
+        return;
+    }
     if(me.credits >= count){
         btn.disabled = false;
         btn.classList.remove("insufficient");
@@ -2211,6 +2223,7 @@ async function launchGroup(){
     const clan = document.getElementById("g-clan").value.trim();
     const count = parseInt(document.getElementById("g-count").value, 10);
     const region = document.getElementById("g-region").value;
+    if(!document.querySelector(".bot-product.selected")){ toast("Select a bot package first", "error"); return; }
     if(!clan){ toast("Enter Clan ID", "error"); return; }
     if(me.credits < count){ toast("Not enough credits", "error"); return; }
 
@@ -2434,6 +2447,7 @@ document.getElementById("g-count").addEventListener("change", updateLaunchButton
         regionSelect.dispatchEvent(new Event("change", {bubbles:true}));
     }));
 
+    const regionPanel = document.getElementById("region-selection");
     botCards.forEach(card => card.addEventListener("click", () => {
         countSelect.value = card.dataset.count;
         botCards.forEach(item => {
@@ -2441,6 +2455,10 @@ document.getElementById("g-count").addEventListener("change", updateLaunchButton
             item.classList.toggle("selected", selected);
             item.setAttribute("aria-pressed", selected ? "true" : "false");
         });
+        if(regionPanel && regionPanel.hidden){
+            regionPanel.hidden = false;
+            requestAnimationFrame(() => regionPanel.scrollIntoView({behavior:"smooth",block:"nearest"}));
+        }
         countSelect.dispatchEvent(new Event("change", {bubbles:true}));
         updateLaunchButton();
     }));
