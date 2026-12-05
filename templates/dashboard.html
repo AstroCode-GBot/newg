@@ -778,16 +778,14 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .launch-product-flow .launch-product-side{display:contents}
 .native-choice{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
 .bot-product-field{min-width:0}
-.bot-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.bot-product{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:130px;padding:10px 7px 9px;border:1px solid var(--line2);border-radius:13px;background:rgba(9,12,16,.78);color:var(--text);cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
-.bot-product:hover{transform:translateY(-2px);border-color:rgba(216,207,188,.42);background:rgba(255,255,255,.045)}
-.bot-product.selected{border-color:var(--gold);background:linear-gradient(155deg,rgba(216,207,188,.13),rgba(216,207,188,.035));box-shadow:inset 0 0 0 1px rgba(216,207,188,.09),0 7px 20px rgba(0,0,0,.16)}
-.bot-product-art{width:100%;height:61px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));border:1px solid rgba(255,255,255,.055)}
-.bot-product-art img{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
+.bot-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.bot-product{position:relative;display:grid;place-items:center;aspect-ratio:1/1;width:100%;min-width:0;min-height:0;padding:5px;border:1px solid var(--line2);border-radius:13px;background:rgba(9,12,16,.78);color:var(--text);cursor:pointer;overflow:hidden;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.bot-product:hover{transform:translateY(-2px);border-color:rgba(216,207,188,.55);background:rgba(255,255,255,.045)}
+.bot-product.selected{border-color:var(--gold);background:rgba(216,207,188,.09);box-shadow:inset 0 0 0 2px rgba(216,207,188,.2),0 7px 20px rgba(0,0,0,.2)}
+.bot-product-art{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;border-radius:8px;background:transparent;border:0}
+.bot-product-art img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:0}
+.bot-product>b,.bot-product>small,.bot-product>em{display:none!important}
 .bot-art-fallback{font:800 23px/1 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:-.06em}
-.bot-product>b{font-size:11px;font-weight:850;color:var(--text);text-align:center;line-height:1.25}
-.bot-product>small{font-size:9px;color:var(--muted);font-weight:700;text-align:center;line-height:1.25}
-.bot-product em{position:absolute;top:6px;right:6px;padding:3px 5px;border-radius:4px;background:var(--gold);color:#171811;font:900 7px/1 'Inter',sans-serif;letter-spacing:.04em;font-style:normal}
 .region-product-field{min-width:0;padding-top:2px;animation:regionReveal .22s ease-out both}
 .region-product-field[hidden]{display:none!important}
 @keyframes regionReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
@@ -808,7 +806,7 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
 .region-product.selected .region-check{opacity:1;transform:scale(1)}
 .region-product:focus-visible,.bot-product:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:900px){.launch-product-layout.launch-product-flow{grid-template-columns:1fr}}
-@media(max-width:620px){.bot-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bot-product{min-height:112px;padding:8px 4px}.bot-product-art{height:50px}.bot-product>b{font-size:10px}.bot-product>small{font-size:8px}.bot-product em{font-size:6px;top:4px;right:4px}.region-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.region-product{min-height:40px;padding:5px 7px}.region-art{width:25px;height:18px;flex-basis:25px}.region-copy b{font-size:9px}.region-copy small{font-size:7px}}
+@media(max-width:620px){.bot-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bot-product{aspect-ratio:1/1;min-height:0;padding:3px;border-radius:10px}.bot-product-art{width:100%;height:100%}.region-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.region-product{min-height:40px;padding:5px 7px}.region-art{width:25px;height:18px;flex-basis:25px}.region-copy b{font-size:9px}.region-copy small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.region-product,.bot-product,.region-check,.region-product-field{transition:none!important;animation:none!important}}
 
 </style>
@@ -858,11 +856,11 @@ body{height:auto!important;min-height:100svh!important;overflow-x:hidden!importa
                 <section class="field bot-product-field">
                     <label><i class="fa-solid fa-robot"></i> 1. Select Bot Package</label>
                     <div class="bot-product-grid" id="bot-product-grid" role="group" aria-label="Choose number of bots">
-                            <button type="button" class="bot-product" data-count="1" aria-pressed="false"><span class="bot-product-art"><img src="/assets/1.png" alt="One bot" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>01</span></span><b>Solo</b><small>1 Bot · 1 Credit</small></button>
-                            <button type="button" class="bot-product" data-count="2" aria-pressed="false"><span class="bot-product-art"><img src="/assets/2.png" alt="Two bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>02</span></span><b>Duo</b><small>2 Bots · 2 Credits</small></button>
-                            <button type="button" class="bot-product" data-count="3" aria-pressed="false"><span class="bot-product-art"><img src="/assets/3.png" alt="Three bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>03</span></span><b>Trio</b><small>3 Bots · 3 Credits</small></button>
-                            <button type="button" class="bot-product" data-count="4" aria-pressed="false"><span class="bot-product-art"><img src="/assets/4.png" alt="Four bots" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="bot-art-fallback" hidden>04</span></span><b>Full Squad</b><small>4 Bots · 4 Credits</small><em>POPULAR</em></button>
-                        </div>
+                            <button type="button" class="bot-product" data-count="1" aria-label="Select one bot" aria-pressed="false"><span class="bot-product-art"><img src="/assets/1.png" alt="" decoding="async" fetchpriority="high"></span></button>
+                            <button type="button" class="bot-product" data-count="2" aria-label="Select two bots" aria-pressed="false"><span class="bot-product-art"><img src="/assets/2.png" alt="" decoding="async"></span></button>
+                            <button type="button" class="bot-product" data-count="3" aria-label="Select three bots" aria-pressed="false"><span class="bot-product-art"><img src="/assets/3.png" alt="" decoding="async"></span></button>
+                            <button type="button" class="bot-product" data-count="4" aria-label="Select four bots" aria-pressed="false"><span class="bot-product-art"><img src="/assets/4.png" alt="" decoding="async"></span></button>
+                    </div>
                     <select id="g-count" class="native-choice" aria-hidden="true" tabindex="-1">
                         <option value="1">1 Bot</option>
                         <option value="2">2 Bots</option>
