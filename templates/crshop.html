@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c"><title>KNIGHT GLORY — Buy Credits</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{--bg:#0b0b0c;--panel:#191a1b;--line:#303234;--text:#f2f2f0;--muted:#a1a3a5;--gold:#d8c79c;--yellow:#f0b90b;--green:#36c995;--red:#e47d78}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px 'DM Sans',Arial,sans-serif}body{min-height:100vh}
+.topbar{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1480px)/2));background:#101112;border-bottom:1px solid #282a2c;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.3px}.brand img{width:34px;height:34px;object-fit:contain;padding:3px;border:1px solid #383a3c;border-radius:10px;background:#171819}.brand span{color:var(--gold)}.top-actions{display:flex;align-items:center;gap:10px}.top-actions a{color:#c6c8c9;text-decoration:none;font-size:11px;padding:8px 10px;border-radius:8px}.top-actions a:hover{background:#252728;color:#fff}
+.layout{width:min(calc(100% - 48px),1480px);margin:22px auto;display:grid;grid-template-columns:205px minmax(0,1fr);gap:20px;align-items:start}
+.side{padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:grid;gap:4px}.side a{min-height:40px;display:flex;align-items:center;gap:10px;padding:0 11px;text-decoration:none;color:#b4b6b7;border-radius:9px;font-size:11px;font-weight:600}.side a i{width:16px;text-align:center;color:#999}.side a.active,.side a:hover{background:#292b2c;color:#e4d3ab}.side a.active i{color:var(--gold)}
+main{min-width:0}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:3px 0 17px}.eyebrow{font:600 9px 'JetBrains Mono',monospace;letter-spacing:1px;color:#8d9092;text-transform:uppercase}.page-head h1{font:700 31px/1.05 'Barlow Condensed',sans-serif;margin:5px 0 0}.page-head p{color:#999c9e;font-size:11px;margin:7px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:15px}.pay-method{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-radius:12px;border:1px solid #3d3a2e;background:#1d1d1b}.pay-brand{display:flex;align-items:center;gap:12px}.binance-logo{width:32px;height:32px;display:block;flex:none}.pay-name{font:700 20px 'Barlow Condensed',sans-serif}.pay-sub{font-size:10px;color:#9fa2a3;margin-top:2px}.secure{font-size:10px;color:#a6d9c5;display:flex;align-items:center;gap:6px}.secure i{color:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.step{padding:12px;background:#121314;border:1px solid #2d3032;border-radius:11px;min-width:0}.step b{display:block;font:700 17px 'Barlow Condensed',sans-serif;color:#e4d3ab;margin-bottom:3px}.step span{font-size:10px;color:#999d9f;line-height:1.45;display:block}
+.card-title{font:700 20px 'Barlow Condensed',sans-serif;display:flex;align-items:center;gap:9px;margin:0 0 16px}.card-title i{width:34px;height:34px;border:1px solid #3a3c3e;background:#242627;color:var(--gold);border-radius:10px;display:grid;place-items:center;font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#a7aaac;font-size:10px;font-weight:700;margin-bottom:6px}.field input{width:100%;height:44px;border:1px solid #36393b;border-radius:10px;background:#101112;color:#f1f1ef;padding:0 13px;font:13px 'DM Sans',sans-serif;outline:none}.field input:focus{border-color:#b6a478;box-shadow:0 0 0 3px rgba(216,199,156,.09)}.help{font-size:10px;color:#818588;margin-top:6px;line-height:1.5}
+.verify-btn{width:100%;height:46px;border:1px solid #d8c79c;border-radius:10px;background:#d8c79c;color:#171717;font:700 12px 'DM Sans',sans-serif;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .18s,transform .18s}.verify-btn:hover{background:#e7d7b2;transform:translateY(-1px)}.verify-btn:disabled{opacity:.6;cursor:wait;transform:none}.result{display:none;margin-top:14px;padding:13px;border-radius:10px;font-size:11px;line-height:1.5}.result.show{display:block}.result.ok{background:rgba(54,201,149,.09);border:1px solid rgba(54,201,149,.25);color:#8de0bf}.result.err{background:rgba(228,125,120,.08);border:1px solid rgba(228,125,120,.25);color:#efa29d}.result.info{background:#242320;border:1px solid #514936;color:#d8c79c}
+.note{font-size:10px;color:#999c9e;line-height:1.65}.note strong{color:#dedede}.support{display:inline-flex;align-items:center;gap:7px;color:#d8c79c;text-decoration:none;margin-top:12px;font-size:11px}.support:hover{color:#f1e1bb}
+@media(max-width:900px){.layout{grid-template-columns:1fr;max-width:760px}.side{display:flex;overflow:auto}.side a{white-space:nowrap}.side a:last-child{margin-left:auto}}
+@media(max-width:600px){.topbar{padding:0 13px;height:56px}.layout{width:100%;margin:13px auto;padding:0 11px 26px;gap:12px}.side{gap:3px;padding:5px}.side a{min-height:37px;padding:0 9px;font-size:10px}.page-head{display:block}.page-head h1{font-size:28px}.card{padding:15px;border-radius:14px}.pay-method{align-items:flex-start;padding:13px}.secure{font-size:9px}.steps{grid-template-columns:1fr;gap:7px}.step{display:flex;gap:10px;align-items:center}.step b{margin:0;min-width:20px}.form-grid{grid-template-columns:1fr}.binance-logo{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><img src="../assets/guild-emblem.png?v=3" alt=""><div>KNIGHT <span>GLORY</span></div></div><div class="top-actions"><a href="/dashboard"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a></div></header>
+<div class="layout">
+  <aside class="side"><a href="/dashboard"><i class="fa-solid fa-house"></i>Dashboard</a><a class="active" href="crshop.html"><i class="fa-solid fa-coins"></i>Buy Credits</a><a href="https://t.me/venzoomod" target="_blank" rel="noopener"><i class="fa-regular fa-message"></i>Support</a></aside>
+  <main>
+    <div class="page-head"><div><div class="eyebrow">ACCOUNT / BILLING</div><h1>Buy Credits</h1><p>Verify your completed Binance Pay transfer securely</p></div></div>
+    <section class="card">
+      <div class="pay-method"><div class="pay-brand"><svg class="binance-logo" viewBox="0 0 24 24" role="img" aria-label="Binance logo" xmlns="http://www.w3.org/2000/svg"><path fill="#F0B90B" d="m7.068 12-2.03 2.03L3.003 12l2.03-2.03zm4.935-4.935 3.482 3.483 2.03-2.03L12.003 3 6.485 8.518l2.03 2.03zm6.964 2.905L16.937 12l2.03 2.03L21 12l-2.033-2.03zm-6.964 6.965L8.52 13.452l-2.03 2.03L12.003 21l5.512-5.518-2.03-2.03zm0-2.905 2.03-2.03-2.03-2.03L9.967 12z"/></svg><div><div class="pay-name">BINANCE PAY</div><div class="pay-sub">USDT · Payment verification</div></div></div><div class="secure"><i class="fa-solid fa-shield-check"></i> Secure verification</div></div>
+      <div class="steps"><div class="step"><b>01</b><span>Complete your payment using the merchant's Binance Pay request</span></div><div class="step"><b>02</b><span>Copy the Binance Pay Order ID from the payment details</span></div><div class="step"><b>03</b><span>Enter the exact USDT amount and verify below</span></div></div>
+    </section>
+    <section class="card">
+      <h2 class="card-title"><i class="fa-solid fa-receipt"></i>Verify payment</h2>
+      <form id="verify-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="field"><label for="order-id">Binance Pay Order ID</label><input id="order-id" name="order_id" type="text" maxlength="128" placeholder="Enter your Order ID" required><div class="help">Use the order ID shown in your completed payment details</div></div>
+          <div class="field"><label for="expected-amount">Expected amount (USDT)</label><input id="expected-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" placeholder="0.00" required><div class="help">Enter the exact amount paid. Currency is checked as USDT.</div></div>
+        </div>
+        <button class="verify-btn" id="verify-btn" type="submit"><i class="fa-solid fa-shield-check"></i><span>Verify Binance Pay</span></button>
+      </form>
+      <div class="result" id="verify-result" role="status" aria-live="polite"></div>
+    </section>
+    <section class="card"><h2 class="card-title"><i class="fa-solid fa-circle-info"></i>Payment support</h2><p class="note">Only submit an order after your Binance Pay transfer is complete. The order ID can be used once. If verification returns “not found”, wait briefly and try again. Do not share your Binance password, OTP or wallet recovery phrase.</p><a class="support" href="https://t.me/venzoomod" target="_blank" rel="noopener"><i class="fa-regular fa-message"></i> Contact support</a></section>
+  </main>
+</div>
+<script>
+const verifyForm=document.getElementById('verify-form');
+const verifyButton=document.getElementById('verify-btn');
+const verifyResult=document.getElementById('verify-result');
+function showResult(type,message){verifyResult.className='result show '+type;verifyResult.textContent=message;}
+async function verifyPayment(orderId,amount){
+  const res=await fetch('https://api-astroinfotools.42web.io/crAPI/binance-verify.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:orderId,expected_amount:amount,currency:'USDT'})});
+  let data={};try{data=await res.json()}catch(_){throw new Error('The verification service returned an unreadable response.');}
+  if(data.status==='success')return data;
+  if(res.status===409)throw new Error('This order was already used.');
+  if(res.status===404)throw new Error('Order not found. Wait a few seconds and retry.');
+  throw new Error(data.message||data.error||'Payment verification failed.');
+}
+verifyForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const orderId=document.getElementById('order-id').value.trim();
+  const amount=Number(document.getElementById('expected-amount').value);
+  if(!orderId||!Number.isFinite(amount)||amount<=0){showResult('err','Enter a valid Order ID and USDT amount.');return;}
+  verifyButton.disabled=true;verifyButton.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i><span>Checking payment…</span>';showResult('info','Contacting the payment verification service…');
+  try{
+    const data=await verifyPayment(orderId,amount);
+    const paid=data.data||{};
+    const paidAmount=paid.amount??amount;
+    const currency=paid.currency||'USDT';
+    showResult('ok',`Payment verified: ${paidAmount} ${currency}. The payment verifier confirmed this order.`);
+  }catch(error){showResult('err',error.message||'Unable to verify payment. Please try again.');}
+  finally{verifyButton.disabled=false;verifyButton.innerHTML='<i class="fa-solid fa-shield-check"></i><span>Verify Binance Pay</span>';}
+});
+</script>
+</body>
+</html>
